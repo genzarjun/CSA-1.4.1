@@ -86,12 +86,17 @@ public class EscapeRoom
 		game.move_player(-10,0);
 	}
 
-	if (input.equals("down") [
+	if (input.equals("down") {
 
 		game.move_player(0,-10);
 			
 	}
 
+	if (input.equals("quit") {
+
+		game.endGame();
+
+	}
 	
     }
 
