@@ -69,16 +69,21 @@ public class EscapeRoom
 	  /* Your code here */
 
     // quitting game
-      if (game.endGame() != 0)
+      if (input.equals("up")
       {
-        play = false;
+        game.move_player(0,10);
       }
       
       //adding score
-      if (game.getScore() != 0)
-      {
-        score += game.getScore();
-      }
+
+		if (input.equals("right")
+			{
+
+			game.move_player(10,0)
+		}
+	
+
+	
     }
 
   
