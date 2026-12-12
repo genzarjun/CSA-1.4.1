@@ -191,8 +191,8 @@ public class GameGUI extends JComponent
   }
 
   /**
-   * Check the space adjacent to the player for a trap. The adjacent location is one space away from the player, 
-   * designated by newx, newy.
+   * Check for a trap where the player will land
+   *
    * <P>
    * precondition: newx and newy must be the amount a player regularly moves, otherwise an existing trap may go undetected
    * <P>
@@ -215,12 +215,11 @@ public class GameGUI extends JComponent
         // if new location of player has a trap, return true
         if (r.contains(px, py))
         {
-          System.out.println("A TRAP IS AHEAD");
           return true;
         }
       }
     }
-    // there is no trap where player wants to go
+    // there is no trap 
     return false;
   }
 
@@ -250,6 +249,7 @@ public class GameGUI extends JComponent
         {
           r.setSize(0,0);
           System.out.println("TRAP IS SPRUNG!");
+          EscapeRoom.score += trapVal; // increase score for springing a trap
           return trapVal;
         }
       }
@@ -276,11 +276,15 @@ public class GameGUI extends JComponent
       if (p.getWidth() > 0 && p.contains(px, py))
       {
         System.out.println("YOU PICKED UP A PRIZE!");
+        EscapeRoom.score += prizeVal; // increase score for picking up a prize
         p.setSize(0,0);
         repaint();
         return prizeVal;
       }
     }
+
+    EscapeRoom.score -= trapVal; // decrease score for springing a trap
+
     System.out.println("OOPS, NO PRIZE HERE");
     return -prizeVal;  
   }
