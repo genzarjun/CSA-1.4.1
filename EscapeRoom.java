@@ -14,29 +14,20 @@ import java.util.Scanner;
  */
 public class EscapeRoom
 {
+  /* TO-DO: Process game commands from user input:
+      right, left, up, down: move player size of move, m, if player try to go off grid or bump into wall, score decreases
+      jump over 1 space: player cannot jump over walls
+      pick up prize: score increases, if there is no prize, penalty
+      help: display all possible commands
+      end: reach the far right wall, score increase, game ends, if game ends without reaching far right wall, penalty
+      replay: shows number of player steps and resets the board, player or another player can play the same board
+        
+      if player land on a trap, spring a trap to increase score: the program must first check if there is a trap, if none exists, penalty
+      Note that you must adjust the score with any method that returns a score
+      Optional: create a custom image for player - use the file player.png on disk
+    */
 
-      // describe the game with brief welcome message
-      // determine the size (length and width) a player must move to stay within the grid markings
-      // Allow game commands:
-      //    right, left, up, down: if you try to go off grid or bump into wall, score decreases
-      //    jump over 1 space: you cannot jump over walls
-      //    if you land on a trap, spring a trap to increase score: you must first check if there is a trap, if none exists, penalty
-      //    pick up prize: score increases, if there is no prize, penalty
-      //    help: display all possible commands
-      //    end: reach the far right wall, score increase, game ends, if game ended without reaching far right wall, penalty
-      //    replay: shows number of player steps and resets the board, you or another player can play the same board
-      // Note that you must adjust the score with any method that returns a score
-      // Optional: create a custom image for your player use the file player.png on disk
-    
-      /**** provided code:
-      // set up the game
-      boolean play = true;
-      while (play)
-      {
-        // get user input and call game methods to play 
-        play = false;
-      }
-      */
+public static int score = 0;
 
   public static void main(String[] args) 
   {      
@@ -50,123 +41,138 @@ public class EscapeRoom
 
     // size of move
     int m = 60; 
-    int score = 0;
-
+    // individual player moves
+    int px = 0;
+    int py = 0; 
+    int playerSteps = 0;
+    
     Scanner in = new Scanner(System.in);
-    String[] validCommands = {
-      "right", "left", "up", "down",
-      "jump right", "jump left", "jump up", "jump down",
-      "spring right", "spring left", "spring up", "spring down",
-      "pickup", "quit", "replay", "help", "?"
-    };
-
-    // Keep accepting commands until the player quits.
+    String[] validCommands = { "right", "left", "up", "down", "r", "l", "u", "d",
+    "jump", "jr", "jumpleft", "jl", "jumpup", "ju", "jumpdown", "jd",
+    "pickup", "p", "quit", "q", "replay", "help", "?"};
+  
+    // set up game
     boolean play = true;
     while (play)
     {
-      System.out.print("\n> ");
-      String command = in.nextLine().trim().toLowerCase();
-      boolean validCommand = false;
-      for (String valid : validCommands)
-      {
-        if (command.equals(valid))
-        {
-          validCommand = true;
-        }
+
+      // get user command and validate
+      System.out.print("Enter command:");
+      String input = UserInput.getValidInput(validCommands);
+
+
+      if (input.equals("down")) {
+
+        game.movePlayer(0, m);
+        score += 2; // increase score for moving down
+
+        playerSteps+=m; // increment player steps by move size
+        System.out.println("You moved down. Current score: " + EscapeRoom.score);
       }
 
-      if (!validCommand)
-      {
-        System.out.println("Invalid command. Type help to see valid commands.");
-        score--;
-      }
-      else if (command.equals("help") || command.equals("?"))
-      {
-        System.out.println("Valid commands:");
-        for (String valid : validCommands)
-        {
-          System.out.println("  " + valid);
-        }
-      }
-      else if (command.equals("pickup"))
-      {
-        score += game.pickupPrize();
-      }
-      else if (command.equals("replay"))
-      {
-        System.out.println("Score before replay: " + score);
-        System.out.println("Steps this round: " + game.getSteps());
-        score += game.replay();
-      }
-      else if (command.equals("quit"))
-      {
-        score += game.endGame();
-        play = false;
-      }
-      else if (command.startsWith("spring "))
-      {
-        String direction = command.substring("spring ".length());
-        int dx = 0;
-        int dy = 0;
-        if (direction.equals("up"))
-        {
-          dy = -m;
-        }
-        else if (direction.equals("down"))
-        {
-          dy = m;
-        }
-        else if (direction.equals("left"))
-        {
-          dx = -m;
-        }
-        else if (direction.equals("right"))
-        {
-          dx = m;
-        }
+      if (input.equals("up")) {
 
-        if (game.isTrap(dx, dy))
-        {
-          System.out.println("There is a trap in that direction.");
-        }
-        score += game.springTrap(dx, dy);
-      }
-      else
-      {
-        boolean jumping = command.startsWith("jump ");
-        String direction = jumping ? command.substring("jump ".length()) : command;
-        int distance = jumping ? 2 * m : m;
-        int dx = 0;
-        int dy = 0;
-
-        if (direction.equals("up") || direction.equals("down")
-            || direction.equals("left") || direction.equals("right"))
-        {
-          if (direction.equals("up"))
-          {
-            dy = -distance;
-          }
-          else if (direction.equals("down"))
-          {
-            dy = distance;
-          }
-          else if (direction.equals("left"))
-          {
-            dx = -distance;
-          }
-          else if (direction.equals("right"))
-          {
-            dx = distance;
-          }
-
-          score++;
-          score += game.movePlayer(dx, dy);
-        }
+        game.movePlayer(0, -m);
+        score += 2; // increase score for moving up
+        playerSteps+=m; // increment player steps by move size
+        System.out.println("You moved up. Current score: " + EscapeRoom.score);
       }
 
-      System.out.println("Score: " + score);
+      if (input.equals("right")) {
+
+        game.movePlayer(m, 0);
+        score += 2; // increase score for moving right
+        playerSteps+=m; // increment player steps by move size
+        System.out.println("You moved right. Current score: " + EscapeRoom.score);
+      }
+
+      if (input.equals("left")) {
+
+        game.movePlayer(-m, 0);
+        score += 2; // increase score for moving left
+        playerSteps+=m; // increment player steps by move size
+        System.out.println("You moved left. Current score: " + EscapeRoom.score);
+      }
+
+      if (input.equals("jumpup")) {
+        
+        game.movePlayer(0, -m * 2);
+        score += 2; // increase score for jumping up
+        playerSteps+=m * 2; // increment player steps by jump size
+        System.out.println("You jumped up. Current score: " + EscapeRoom.score);
+      }
+
+
+      if (input.equals("jumpdown")) {
+        
+        game.movePlayer(0, m * 2);
+        score += 2; // increase score for jumping down
+        playerSteps+=m * 2; // increment player steps by jump size
+        System.out.println("You jumped down. Current score: " + EscapeRoom.score);
+      }
+
+      if (input.equals("jumpright")) {
+        
+        game.movePlayer(m * 2, 0);
+        score += 2; // increase score for jumping right
+        playerSteps+=m * 2; // increment player steps by jump size
+        System.out.println("You jumped right. Current score: " + EscapeRoom.score);
+      }
+
+      if (input.equals("jumpleft")) {
+        
+        game.movePlayer(-m * 2, 0);
+        score += 2; // increase score for jumping left
+        playerSteps+=m * 2; // increment player steps by jump size
+        System.out.println("You jumped left. Current score: " + EscapeRoom.score);
+      }
+
+      if (input.equals("pickup")) {
+
+        if (game.pickupPrize() > 0) {
+
+            System.out.println("Current score: " + EscapeRoom.score);
+
+        } 
+        
+        if (game.springTrap(0, 0) > 0) {
+
+            System.out.println("Current score: " + EscapeRoom.score);
+
+        }
+
+        else  {
+
+            System.out.println("You lost 5 points. Current score: " + EscapeRoom.score);
+
+        }
+
+
+      }
+
+      if (input.equals("help")) {
+        
+        System.out.println("Valid commands are: right, left, up, down, jump, pickup, help, quit, replay. Collect the coins or spring the traps. Traps are invisible, and can be on coins as well. You check if there is a trap, and capture coins with pickup.");
+      }
+
+      if (input.equals("quit")) {
+        System.out.println("Thanks for playing! Your final score is: " + EscapeRoom.score);
+        game.endGame();
+      }
+
+      if (input.equals("replay")) {
+        System.out.println("Replaying the game. Your current score is: " + EscapeRoom.score);
+        EscapeRoom.score = 0; // reset score for replay
+        game.replay();
+      }
+
+	    /* process user commands*/
+    
+      /* uncomment when user quits */
+      // play = false;
     }
 
-    in.close();
   }
 }
+
+        
