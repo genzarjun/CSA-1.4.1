@@ -24,6 +24,9 @@ import java.util.Scanner;
      * @return the valid command the user entered
      * 
      */
+
+    final static Scanner sc = new Scanner(System.in);
+
     public static String getValidInput(String[] validInputs)
     {
         String input = "";
@@ -36,8 +39,15 @@ import java.util.Scanner;
                 if(input.equals(str.toLowerCase()))
                     valid = true;
             }
-            if(!valid)
+            if(!valid) {
                 System.out.print("Invalid input. Please try again\n>");
+
+                EscapeRoom.score -= 5; // decrease score for invalid input
+
+                System.out.println("You lost 5 point for invalid input. Current score: " + EscapeRoom.score); // display current score
+
+                System.out.print("Enter command:");
+        }
         }
         while(!valid);
         return input;
@@ -45,9 +55,9 @@ import java.util.Scanner;
     
     public static String getLine()
     {
-        Scanner s = new Scanner(System.in);
-        return s.nextLine();
+        return sc.nextLine();
     }
 
 
   }
+
